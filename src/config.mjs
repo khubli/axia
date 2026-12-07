@@ -43,6 +43,9 @@ export const DEFAULTS = {
   // Your to-do list: a short file you keep by hand, ticked off (with a note) on the To-do tab and
   // saved like your calls on roles; items can also be added there. false turns it off.
   todo: { file: 'todo.yml' },
+  // Deep dive: study plans for roles you are preparing for (links, and audio or PDF files from this
+  // folder published with the dashboard), on their own tab. No file, no tab. false turns it off.
+  deepdive: { file: 'deepdive.yml' },
   // Hiring heat per company (heat.mjs): worked out free each run, plus a weekly scan of hiring news
   // (news: true) and, with an X_BEARER_TOKEN, X posts from x_handles and about your x_companies
   // top-ranked companies, at most x_max_posts a week. signals is your own file; days is how long a
@@ -122,6 +125,8 @@ export function loadSettings(dir = ROOT) {
   }
   if (s.gaps.min_score > s.gaps.max_score) throw new ConfigError('settings.yml: gaps.min_score must not be above gaps.max_score');
   if (raw.todo === false || s.todo.file === false) s.todo = { file: '' };
+  if (raw.deepdive === false || s.deepdive.file === false) s.deepdive = { file: '' };
+  if (typeof s.deepdive.file !== 'string') throw new ConfigError(`settings.yml: deepdive.file must be a file name (for example deepdive.yml) or false, not "${s.deepdive.file}"`);
   if (typeof s.todo.file !== 'string') throw new ConfigError(`settings.yml: todo.file must be a file name (for example todo.yml) or false, not "${s.todo.file}"`);
   if (raw.insights === false) s.insights = { themes: null, enabled: false };
   else {

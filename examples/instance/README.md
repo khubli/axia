@@ -13,6 +13,7 @@ watching and how every role scored against me.
 | `pay.yml` | Optional: pay figures I know of, by employer and level |
 | `layoffs.yml` | Optional: layoff news I've read about my companies, for a heads-up label |
 | `todo.yml` | Optional: my to-do list for the search, ticked off on the dashboard's To-do tab |
+| `deepdive.yml` | Optional: study plans for roles I'm preparing for, on the dashboard's Deep dive tab |
 | `settings.yml` | Titles, places, scoring, messages and the dashboard address |
 | `calibration/` | Optional: roles I judged myself, to check the scorer |
 | `moonshots.json`, `tailored.json` | Optional: written by my own tools, for the Moonshots tab and Tailor requests |

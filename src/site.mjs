@@ -16,6 +16,7 @@ import { pageInsights } from './insights.mjs';
 import { pageTodo } from './todo.mjs';
 import { MOVE_POINTS } from './changes.mjs';
 import { reasonOf } from './heat.mjs';
+import { publishDeepDiveFiles } from './deepdive.mjs';
 
 const ASSETS = join(dirname(fileURLToPath(import.meta.url)), 'dashboard');
 const ICONS = ['icon.svg', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
@@ -123,6 +124,8 @@ export function siteData(view, { minScore, demo = false }) {
     layoffMonths: settings.layoffs?.months ?? 6,
     // Hiring heat per company (heat.mjs) and this week's companies to put effort into; null when off.
     heat: view.heat ? pageHeat(view.heat) : null,
+    // Study plans from your deepdive.yml, on their own tab; null means no tab.
+    deepdive: view.deepdive?.plans?.length ? { plans: view.deepdive.plans } : null,
     moonshots: view.moonshots ? (view.moonshots.problem ? { problem: view.moonshots.problem } : { ...view.moonshots.report, dropped: undefined }) : null,
   };
 }
@@ -234,6 +237,8 @@ export function writeSite(outDir, html, { runAt = null } = {}) {
 
 export function buildSite(view, outDir, { minScore, demo = false }) {
   writeSite(outDir, renderSite(siteData(view, { minScore, demo })), { runAt: view.summary.runAt });
+  // The deep dive's audio and PDF files, behind the same login as the page.
+  publishDeepDiveFiles(outDir, view.deepdive?.files);
 }
 
 /** Published in place of the dashboard if it ever turns out to be public: no data at all. */

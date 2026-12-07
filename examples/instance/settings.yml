@@ -69,6 +69,10 @@ review:
 # layoffs:
 #   months: 6              # how long a label shows after the announcement
 
+# Optional: study plans for roles you're preparing for, in deepdive.yml next to this file: pages to
+# read and audio or PDF files to go through, on the dashboard's Deep dive tab. See docs/configuration.md.
+# deepdive: false
+
 # Optional: your own reasons for an Applied role that came back Rejected or that you Turned down,
 # and the stages it can happen at. A list you set replaces that list only. See docs/configuration.md.
 # outcomes:

@@ -26,6 +26,7 @@ import { isoDate, normalize, similarity, citiesOf } from './text.mjs';
 import { loadFeedback, saveFeedback, pullFeedback, applyFeedback, snapshotFeedback } from './feedback.mjs';
 import { loadMoonshots } from './moonshots.mjs';
 import { loadLayoffs } from './layoffs.mjs';
+import { loadDeepDive } from './deepdive.mjs';
 import { loadTailor, saveTailor, pullTailor, applyTailor, snapshotTailor, loadDone, tailorEnabled } from './tailor.mjs';
 import { rollUpGaps } from './gaps.mjs';
 import { recordInsights } from './insights.mjs';
@@ -599,6 +600,9 @@ export async function run(argv = process.argv.slice(2), env = process.env, { dir
   // Hiring heat per company: free, from this memory, your signals.yml and the weekly scan's signals.
   const heat = computeHeat({ state, settings, companies, layoffs: layoffs ?? {}, signals: loadSignals(dir, settings, { companies: companyNames, today, log }), today });
 
+  // Deep dive (deepdive.yml, kept by hand): study plans for roles you are preparing for. Never scored.
+  const deepdive = loadDeepDive(dir, settings, { log });
+
   let delivery = [];
   let messages = [];
   if (!dryRun && !args['no-notify']) {
@@ -613,7 +617,7 @@ export async function run(argv = process.argv.slice(2), env = process.env, { dir
   state.lastRun.changes = summary.changes;
   state.history = addHistory(state.history, { summary, changes, state, settings });
 
-  const view = { state, summary, settings, feedback, tailor, moonshots, layoffs, heat, todo: todoItems ? { items: todoItems, ticks } : null };
+  const view = { state, summary, settings, feedback, tailor, moonshots, layoffs, heat, deepdive, todo: todoItems ? { items: todoItems, ticks } : null };
   if (!dryRun) {
     saveState(statePath, state);
     saveFeedback(dir, feedback);
