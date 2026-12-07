@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.47.1
+
+- **Fixes a blank dashboard in 1.47.0.** An apostrophe in the new Deep dive text on the How scoring works tab ended a string early, so the page's script failed to load whenever you had a `deepdive.yml`: no roles, no filters and no Deep dive tab. The text is fixed, and the tests now parse every script in the dashboard page, so a slip like this fails before release instead of in your browser. Your data was never affected; the next run republishes a working dashboard ([details](docs/how-it-works.md#6-publish)).
+
 ## 1.47.0
 
 - **Deep dive steps can be HTML study pages, served from your dashboard.** A step's `file` can now be an `.html` page from your settings folder. It's published with the dashboard, behind the same login, and opens in a new tab, so a study page you made elsewhere no longer sends you to another site that needs its own sign-in. Pages are served with a sandbox policy: their scripts and links work, but they run in an origin of their own, so they can't read the dashboard, its data on your device or your calls, or save anything through its buttons. A step can give both a `file` and a `link`; the file is the step and the link shows as **Original copy**, a fallback ([details](docs/configuration.md#deep-dive-and-deepdiveyml)).
