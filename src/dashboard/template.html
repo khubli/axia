@@ -542,6 +542,16 @@ button.ms-pick:hover { background: var(--hover); }
 .dd li .muted { font-size: 13px; }
 .dd audio { width: 100%; margin-top: 4px; }
 .dd .foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.dd li.last { border-color: var(--accent); }
+/* A study page opens over the dashboard, so Back (or the button) returns to the same place in the list. */
+.reader { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
+.reader[hidden] { display: none; }
+.reader header { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
+.reader header .btn { padding: 7px 12px; flex: none; }
+.reader header b { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader header a { flex: none; font-size: 13px; color: var(--muted); }
+.reader iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+html.reading { overflow: hidden; }
 .deep { display: grid; gap: 8px; }
 .deep p { margin: 0; font-size: 14px; }
 
@@ -631,6 +641,7 @@ footer a { color: var(--muted); }
   </footer>
 </div>
 
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-title" hidden><header><button type="button" class="btn" id="reader-back">← Back</button><b id="reader-title"></b><a id="reader-also" target="_blank" rel="noopener noreferrer" hidden>Original ↗</a></header></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button id="toast-action" hidden></button></div>
 
 <script id="data" type="application/json">/*__AXIA_DATA__*/null</script>
@@ -2004,9 +2015,13 @@ footer a { color: var(--muted); }
     if (!DD.length) return;
     $('#tab-deepdive').hidden = false;
     const sep = '<span class="sep">·</span>';
+    // Study pages, images and text files from your settings folder open inside the dashboard; links to other
+    // sites and PDFs (which phones won't show in a frame) open in a new tab as before.
+    const inApp = (s) => s.kind === 'page' || (s.kind === 'file' && !/\.pdf$/i.test(s.url));
     const step = (s) => {
       const meta = [s.minutes ? s.minutes + ' min' : '', s.kind === 'link' || s.kind === 'page' ? 'page' : s.kind === 'audio' ? 'audio' : '', s.mb && s.kind !== 'link' && s.kind !== 'page' ? s.mb + ' MB' : ''].filter(Boolean).join(' · ');
       const head = s.kind === 'audio' ? '<b class="t">' + esc(s.title) + '</b>'
+        : inApp(s) ? '<a class="t" href="' + esc(s.url) + '" data-read="' + esc(s.url) + '"' + (s.also ? ' data-also="' + esc(s.also) + '"' : '') + '>' + esc(s.title) + '</a>'
         : '<a class="t" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + ' ↗</a>';
       return '<li class="' + s.kind + '"><div>' + head +
         (meta || s.note ? '<span class="muted">' + [esc(meta), esc(s.note || '')].filter(Boolean).join(' · ') + '</span>' : '') +
@@ -2026,9 +2041,49 @@ footer a { color: var(--muted); }
     };
     $('#view-deepdive').innerHTML =
       '<div class="lede"><h1><span class="g num">' + DD.length + '</span> deep dive' + (DD.length === 1 ? '' : 's') + '</h1>' +
-      '<p>Study plans for roles you are preparing for, from your deepdive.yml, in the order to work through them. Pages open in a new tab; audio plays here.</p></div>' +
+      '<p>Study plans for roles you are preparing for, from your deepdive.yml, in the order to work through them. Study pages open here and Back brings you to the same place in this list; links to other sites open in a new tab, and audio plays here.</p></div>' +
       '<div class="dd-list">' + DD.map(card).join('') + '</div>';
     $('#view-deepdive').addEventListener('click', (e) => { const b = e.target.closest('[data-reveal]'); if (b) reveal(b.dataset.reveal); });
+
+    // The reader: one history entry while a page is open, so the phone's Back button (or ← Back) closes it
+    // instead of leaving the app. The page runs sandboxed, in an origin of its own, as when opened on its own.
+    const reader = $('#reader');
+    let from = null;
+    const close = () => {
+      if (reader.hidden) return;
+      reader.querySelector('iframe')?.remove();
+      reader.hidden = true;
+      document.documentElement.classList.remove('reading');
+      document.querySelectorAll('.dd li.last').forEach((li) => li.classList.remove('last'));
+      if (from && from.isConnected) { from.closest('li').classList.add('last'); from.focus({ preventScroll: true }); }
+    };
+    const open = (a) => {
+      from = a;
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
+      frame.title = a.textContent;
+      frame.src = a.dataset.read;
+      $('#reader-title').textContent = a.textContent;
+      const also = $('#reader-also');
+      also.hidden = !a.dataset.also; if (a.dataset.also) also.href = a.dataset.also;
+      reader.append(frame);
+      reader.hidden = false;
+      document.documentElement.classList.add('reading');
+      try { history.pushState({ axiaReader: 1 }, ''); } catch (err) {}
+      $('#reader-back').focus();
+    };
+    $('#view-deepdive').addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-read]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      open(a);
+    });
+    // Back from the reader's own button: step back through the entry it added (which closes it), or just close.
+    $('#reader-back').addEventListener('click', () => { if (history.state && history.state.axiaReader) history.back(); else close(); });
+    addEventListener('popstate', () => { if (!(history.state && history.state.axiaReader)) close(); });
+    // Reloaded with the reader's entry current (the reader itself doesn't survive a reload): drop the marker.
+    if (history.state && history.state.axiaReader) try { history.replaceState(null, ''); } catch (err) {}
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !reader.hidden) $('#reader-back').click(); });
   })();
 
   // ── how scoring works ──

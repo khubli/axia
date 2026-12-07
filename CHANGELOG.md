@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.48.0
+
+- **Study pages open inside the dashboard, and Back brings you to the same place in your Deep dive.** On a phone, a study page used to open in a window of its own, so pressing Back closed the app and you had to find your place again. Now an `.html` study page, an image or a `.txt` file from your `deepdive.yml` opens over the dashboard with a **← Back** button and its title, plus **Original** when the step has a fallback link. The phone's Back button closes it too, and you land on the Deep dive list where you left it, with the step you just read outlined. Pages still run sandboxed, in an origin of their own; only the dashboard may show them in a frame. Links to other sites and PDFs open in a new tab, as before ([details](docs/configuration.md#deep-dive-and-deepdiveyml)).
+
 ## 1.47.1
 
 - **Fixes a blank dashboard in 1.47.0.** An apostrophe in the new Deep dive text on the How scoring works tab ended a string early, so the page's script failed to load for everyone on 1.47.0: no roles, no filters and only the first tabs. The text is fixed, and the tests now parse every script in the dashboard page, so a slip like this fails before release instead of in your browser. Your data was never affected; the next run republishes a working dashboard ([details](docs/how-it-works.md#6-publish)).

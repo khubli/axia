@@ -37,8 +37,9 @@ const MAX_TEXT = 300;
 const MAX_PLANS = 20;
 const MAX_STEPS = 40;
 // The policy deepdive/ files are served with: scripts run, links and downloads work, but in an origin of
-// their own (no allow-same-origin), so the dashboard's data and API are out of reach.
-export const DEEPDIVE_CSP = 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads';
+// their own (no allow-same-origin), so the dashboard's data and API are out of reach. Only the dashboard
+// itself may show them in a frame (its reader, so Back returns to the Deep dive list).
+export const DEEPDIVE_CSP = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads; frame-ancestors 'self'";
 // Cloudflare serves files of up to 25 MiB from a dashboard.
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const AUDIO = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav' };
