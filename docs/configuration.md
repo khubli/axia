@@ -349,6 +349,31 @@ insights:
       words: [payment*, iso 20022, swift, card, clearing, settlement*]
 ```
 
+## Deep dive, and deepdive.yml
+
+A short file you keep by hand, next to `settings.yml`, with a study plan for each role you're preparing for. The dashboard shows each plan on a **Deep dive** tab as a numbered list, in the order you wrote it: audio files play right there (with a download link), and pages open in a new tab. Axia doesn't read, score or send any of it, so it costs no AI requests. No file, no tab; `deepdive: false` in `settings.yml` turns it off, and `deepdive: { file: prep.yml }` reads another file.
+
+```yaml
+plans:
+  - company: Contoso Pay
+    title: Head of Payments
+    location: Mumbai                    # optional
+    note: From the recruiter's brief; not posted. First round next week.   # optional
+    role: greenhouse-contoso-pay-4012   # optional: a role on the dashboard (see below)
+    steps:                              # in the order to work through them
+      - title: Interview briefing
+        file: prep/contoso/briefing.mp3 # a file in your settings folder
+        minutes: 22                     # optional
+        note: Listen first.             # optional
+      - title: Payments modernisation
+        link: https://example.com/study/modernisation
+        minutes: 15
+```
+
+Each step has a `title` and either a `link` (a page, opened in a new tab) or a `file`. A file must be inside your settings folder: an audio file (`.mp3`, `.m4a`, `.aac`, `.ogg`, `.opus`, `.wav`) gets a player, and a `.pdf`, image or `.txt` file a link. Each run publishes those files with the dashboard, behind the same login, up to 25 MB each (Cloudflare's limit). HTML and other files that could run code in your dashboard are never published: link to those pages instead. A spoken briefing of about 20 minutes is around 10 MB as a 64 kbit/s MP3.
+
+`role` ties a plan to a role Axia lists: give the role's id, or the dashboard's link to it (the part after `#` is the id). That role's details then show a **Deep dive** section with the number of steps and a button that opens the plan, and the plan has an **Open the role** button. Leave `role` out for a role Axia doesn't list, such as one a recruiter sent you that was never posted. A plan without a company, a title or a usable step, and a step without a title, a link or a usable file, is skipped with the reason in the run log. A file that isn't valid YAML only means no tab that run.
+
 ## Your to-do list, and todo.yml
 
 The things you mean to do for your search, such as a resume rewrite, a certification or people to write to, have a **To-do** tab of their own, next to **Your roles**, with the number of open items on it. Items are grouped Now, Next and Later. Add quick ones on the dashboard, and keep longer ones, with details or a link, in a short `todo.yml` beside your settings.
@@ -581,4 +606,4 @@ Roles you have judged yourself, so you can measure how often the model agrees wi
 | `data/lists/` | yes | with the optional `axia-lists.yml`: each board's roles as your own computer last read them, for the daily run to use when it can't read that board itself |
 | `data/tailor.json` | yes | with `tailor` on: your Tailor requests, each with its posting or moonshot details, and whether your tool has done it |
 | `dashboard/README.md` | yes | the plain list, readable on GitHub |
-| `.axia/` | no | the built dashboard and its publish settings; `.axia/review/` holds what the last weekly review tried |
+| `.axia/` | no | the built dashboard (with the files your `deepdive.yml` names) and its publish settings; `.axia/review/` holds what the last weekly review tried |

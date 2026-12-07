@@ -9,6 +9,11 @@ import { isoDate } from '../src/text.mjs';
 import { normalizeMoonshots } from '../src/moonshots.mjs';
 import { normalizeLayoffs } from '../src/layoffs.mjs';
 import { normalizeTodo } from '../src/todo.mjs';
+import { normalizeDeepDive } from '../src/deepdive.mjs';
+import { jobId } from '../src/text.mjs';
+import { mkdtempSync, writeFileSync as writeFile } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { briefLine } from '../src/changes.mjs';
 import { DEFAULTS } from '../src/config.mjs';
 
@@ -316,5 +321,36 @@ const ticksMade = { items: {
 } };
 const todo = { items: todoItems, ticks: ticksMade };
 
-buildSite({ state: { jobs, companies, gaps, history }, summary, settings, feedback, tailor, moonshots, layoffs, todo }, out, { minScore: 65, demo: true });
+// Two study plans, as a deepdive.yml would hold them (made up): one for a role on the list, one for a role
+// a recruiter sent that was never posted. The briefing is a second of silence, so the player has a file.
+const ddDir = mkdtempSync(join(tmpdir(), 'axia-demo-'));
+const silence = Buffer.alloc(44 + 8000);
+silence.write('RIFF', 0); silence.writeUInt32LE(36 + 8000, 4); silence.write('WAVEfmt ', 8); silence.writeUInt32LE(16, 16);
+silence.writeUInt16LE(1, 20); silence.writeUInt16LE(1, 22); silence.writeUInt32LE(8000, 24); silence.writeUInt32LE(8000, 28);
+silence.writeUInt16LE(1, 32); silence.writeUInt16LE(8, 34); silence.write('data', 36); silence.writeUInt32LE(8000, 40); silence.fill(128, 44);
+writeFile(join(ddDir, 'briefing.wav'), silence);
+const deepdive = normalizeDeepDive({
+  plans: [
+    {
+      company: 'Contoso Pay', title: 'Head of Payments', location: 'Mumbai',
+      note: 'From the recruiter\'s brief; not posted. First round with the CTO next week.',
+      steps: [
+        { title: 'Interview briefing: the ask, your evidence, your gaps', file: 'briefing.wav', minutes: 20, note: 'Listen first.' },
+        { title: 'Payments modernisation: where banks are heading', link: 'https://example.com/study/modernisation', minutes: 15 },
+        { title: 'Real-time payments, end to end', link: 'https://example.com/study/real-time', minutes: 20 },
+        { title: 'ISO 20022 and cross-border messaging', link: 'https://example.com/study/iso-20022', minutes: 20 },
+        { title: 'Cards and ATM switching', link: 'https://example.com/study/cards', minutes: 25, note: 'Your biggest gap: spend the most time here.' },
+      ],
+    },
+    {
+      company: 'Woodgrove Bank', title: 'Head of Payments Platform Engineering', role: jobId(byTitle('Head of Payments Platform Engineering').key),
+      steps: [
+        { title: 'Woodgrove\'s platform strategy, from the annual report', link: 'https://example.com/woodgrove/annual-report', minutes: 30 },
+        { title: 'Card-scheme certification: what it involves', link: 'https://example.com/study/scheme-certification', minutes: 15 },
+      ],
+    },
+  ],
+}, { dir: ddDir });
+
+buildSite({ state: { jobs, companies, gaps, history }, summary, settings, feedback, tailor, moonshots, layoffs, todo, deepdive }, out, { minScore: 65, demo: true });
 console.log(`Demo dashboard written to ${out}`);
