@@ -366,11 +366,16 @@ plans:
         minutes: 22                     # optional
         note: Listen first.             # optional
       - title: Payments modernisation
-        link: https://example.com/study/modernisation
+        file: prep/contoso/modernisation.html   # a study page, served from the dashboard
+        link: https://example.com/study/modernisation   # optional with a file: the original, as a fallback
         minutes: 15
+      - title: Real-time payments
+        link: https://example.com/study/real-time
 ```
 
-Each step has a `title` and either a `link` (a page, opened in a new tab) or a `file`. A file must be inside your settings folder: an audio file (`.mp3`, `.m4a`, `.aac`, `.ogg`, `.opus`, `.wav`) gets a player, and a `.pdf`, image or `.txt` file a link. Each run publishes those files with the dashboard, behind the same login, up to 25 MB each (Cloudflare's limit). HTML and other files that could run code in your dashboard are never published: link to those pages instead. A spoken briefing of about 20 minutes is around 10 MB as a 64 kbit/s MP3.
+Each step has a `title` and a `link` (a page, opened in a new tab), a `file`, or both. A file must be inside your settings folder: an audio file (`.mp3`, `.m4a`, `.aac`, `.ogg`, `.opus`, `.wav`) gets a player, and an `.html` study page, a `.pdf`, an image or a `.txt` file opens in a new tab. Each run publishes those files with the dashboard, behind the same login, up to 25 MB each (Cloudflare's limit). With both a file and a link, the file is the step and the link shows as **Original copy**, for when the page was first published somewhere else.
+
+Study pages are served with a sandbox policy (`Content-Security-Policy: sandbox`, without `allow-same-origin`): their scripts, links and downloads work, but they run in an origin of their own, so they can't read the dashboard, the results it keeps on your device or your calls, or save anything through its buttons. A page that needs its own storage or sign-in won't work this way; link to it instead. Other kinds of file, such as scripts, are never published. A spoken briefing of about 20 minutes is around 10 MB as a 64 kbit/s MP3.
 
 `role` ties a plan to a role Axia lists: give the role's id, or the dashboard's link to it (the part after `#` is the id). That role's details then show a **Deep dive** section with the number of steps and a button that opens the plan, and the plan has an **Open the role** button. Leave `role` out for a role Axia doesn't list, such as one a recruiter sent you that was never posted. A plan without a company, a title or a usable step, and a step without a title, a link or a usable file, is skipped with the reason in the run log. A file that isn't valid YAML only means no tab that run.
 

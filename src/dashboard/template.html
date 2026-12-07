@@ -2005,13 +2005,14 @@ footer a { color: var(--muted); }
     $('#tab-deepdive').hidden = false;
     const sep = '<span class="sep">·</span>';
     const step = (s) => {
-      const meta = [s.minutes ? s.minutes + ' min' : '', s.kind === 'link' ? 'page' : s.kind === 'audio' ? 'audio' : '', s.mb && s.kind !== 'link' ? s.mb + ' MB' : ''].filter(Boolean).join(' · ');
+      const meta = [s.minutes ? s.minutes + ' min' : '', s.kind === 'link' || s.kind === 'page' ? 'page' : s.kind === 'audio' ? 'audio' : '', s.mb && s.kind !== 'link' && s.kind !== 'page' ? s.mb + ' MB' : ''].filter(Boolean).join(' · ');
       const head = s.kind === 'audio' ? '<b class="t">' + esc(s.title) + '</b>'
         : '<a class="t" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + ' ↗</a>';
       return '<li class="' + s.kind + '"><div>' + head +
         (meta || s.note ? '<span class="muted">' + [esc(meta), esc(s.note || '')].filter(Boolean).join(' · ') + '</span>' : '') +
         (s.kind === 'audio' ? '<audio controls preload="metadata"><source src="' + esc(s.url) + '"' + (s.type ? ' type="' + esc(s.type) + '"' : '') + '></audio>' +
-          '<a class="muted" href="' + esc(s.url) + '" download>Download</a>' : '') + '</div></li>';
+          '<a class="muted" href="' + esc(s.url) + '" download>Download</a>' : '') +
+        (s.also ? '<a class="muted" href="' + esc(s.also) + '" target="_blank" rel="noopener noreferrer">Original copy ↗</a>' : '') + '</div></li>';
     };
     const card = (p) => {
       const j = p.role && byId[p.role];
@@ -2054,7 +2055,7 @@ footer a { color: var(--muted); }
     '<h2>Your calls tune the scoring</h2>' +
     '<p>Open a role and mark it Applied, Shortlist or Not for me, with a one-line reason if you like. Roles you mark Applied or Shortlist move to the Your roles tab. When you hear back on an application, set its Outcome: Rejected or Turned down, with a reason from your list (settings.yml → outcomes), the stage and a note if you like. Your roles keeps a running tally; outcomes never change a score. Roles you mark Not for me leave the list (the Not for me chip brings them back). Each run saves your calls, with the posting, in your private repository.</p>' +
     '<p>Once a week Axia looks for calls the scores disagree with: a role you skipped that scored ' + GOOD + ' or more, or one you wanted that scored below. When there are some, the model suggests a change to your criteria.md, and Axia scores your judged roles again with and without it. Only if the change agrees with you more often does it open a pull request in your repository, with the numbers, for you to merge or close. Nothing changes until you merge it.</p>' +
-    (DD.length ? '<h2>Deep dive</h2><p>The Deep dive tab lists study plans you keep in deepdive.yml: for each role you are preparing for, the pages to read and the audio or PDF files to go through, in order. Files come from your private repository and are published with this dashboard, behind the same login. Axia does not read or score any of it.</p>' : '') +
+    (DD.length ? '<h2>Deep dive</h2><p>The Deep dive tab lists study plans you keep in deepdive.yml: for each role you are preparing for, the pages to read and the audio, study pages or PDF files to go through, in order. Files come from your private repository and are published with this dashboard, behind the same login. Study pages open sandboxed, so their scripts can't reach this dashboard. Axia does not read or score any of it.</p>' : '') +
     (MS && !MS.problem ? '<h2>Moonshots</h2><p>The Moonshots tab lists stretch roles you track yourself, for example from a daily research task: roles beyond your companies\' boards, picked for career upside rather than fit. Axia shows them as written in your moonshots.json on each run. It does not read or score them, and they never trigger a message.</p>' : '') +
     '<h2>When a role leaves this list</h2>' +
     '<p>When the company takes the posting down, when its site cannot be read for 7 days in a row, or when you remove the company from your list. A role that comes back keeps its old score. Roles you marked Applied or Shortlist stay on the Your roles tab after they close.</p>' +

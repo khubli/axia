@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { normalizeDeepDive, loadDeepDive } from '../src/deepdive.mjs';
+import { normalizeDeepDive, loadDeepDive, DEEPDIVE_CSP } from '../src/deepdive.mjs';
+import worker from '../src/dashboard/worker.js';
 import { loadSettings, ConfigError } from '../src/config.mjs';
 import { siteData, renderSite, buildSite } from '../src/site.mjs';
 
@@ -15,6 +16,7 @@ function instance(settingsExtra = '', file = null) {
   writeFileSync(join(dir, 'prep', 'Briefing Audio.mp3'), 'ID3 made-up audio');
   writeFileSync(join(dir, 'prep', 'notes.pdf'), '%PDF-1.4 made up');
   writeFileSync(join(dir, 'prep', 'page.html'), '<script>alert(1)</script>');
+  writeFileSync(join(dir, 'prep', 'run.js'), 'alert(1)');
   return dir;
 }
 
@@ -47,9 +49,9 @@ test('unusable steps are skipped with a reason; nothing outside the settings fol
     { title: 'Escape', file: '../secret.mp3' },
     { title: 'Absolute', file: join(outside, 'secret.mp3') },
     { title: 'Symlink', file: 'prep/linked.mp3' },
-    { title: 'Page', file: 'prep/page.html' },
+    { title: 'Script', file: 'prep/run.js' },
     { title: 'Script link', link: 'javascript:alert(1)' },
-    { title: 'Both', link: 'https://example.com', file: 'prep/notes.pdf' },
+    { title: 'Bad fallback', link: 'ftp://example.com/notes', file: 'prep/notes.pdf' },
     { title: 'Missing', file: 'prep/none.mp3' },
     { link: 'https://example.com' },
     { title: 'Kept', link: 'https://example.com/ok' },
@@ -57,7 +59,7 @@ test('unusable steps are skipped with a reason; nothing outside the settings fol
   assert.deepEqual(r.plans[0].steps.map((s) => s.title), ['Kept']);
   assert.deepEqual(r.files, []);
   assert.equal(r.dropped.length, 8);
-  assert.match(r.dropped.join('\n'), /Page.*not an audio file/);
+  assert.match(r.dropped.join('\n'), /Script.*not an audio file, HTML page/);
   assert.match(r.dropped.join('\n'), /Symlink.*inside your settings folder/);
   // A plan needs a company, a title and at least one step.
   const none = normalizeDeepDive({ plans: [{ title: 'No company', steps: [{ title: 'x', link: 'https://example.com' }] }, { company: 'Contoso Pay', title: 'Empty' }] }, { dir });
@@ -103,3 +105,35 @@ test('the dashboard gets a Deep dive tab, and the files are published with it', 
   assert.ok(existsSync(published));
   assert.equal(readFileSync(published, 'utf8'), 'ID3 made-up audio');
 });
+
+test('a study page is published sandboxed, with its original link as a fallback', async () => {
+  const dir = instance();
+  const r = normalizeDeepDive(plan([{ title: 'Modernisation', file: 'prep/page.html', link: 'https://example.com/mod', minutes: 8 }]), { dir });
+  assert.deepEqual(r.dropped, []);
+  const [step] = r.plans[0].steps;
+  assert.equal(step.kind, 'page');
+  assert.equal(step.url, 'deepdive/contoso-pay-head-of-payments/1-page.html');
+  assert.equal(step.also, 'https://example.com/mod');
+  // Scripts run, but in an origin of their own: never allow-same-origin.
+  assert.match(DEEPDIVE_CSP, /^sandbox /);
+  assert.doesNotMatch(DEEPDIVE_CSP, /allow-same-origin/);
+  const out = mkdtempSync(join(tmpdir(), 'axia-site-'));
+  buildSite({ ...siteView(dir), deepdive: { plans: r.plans, files: r.files } }, out, { minScore: 70 });
+  assert.match(readFileSync(join(out, '_headers'), 'utf8'), new RegExp('/deepdive/\\*\n  Content-Security-Policy: ' + DEEPDIVE_CSP.replace(/-/g, '\\-')));
+  assert.ok(existsSync(join(out, step.url)));
+  // Served through the dashboard's Worker, the same policy holds; the rest of the page is untouched.
+  const env = { ASSETS: { fetch: async () => new Response('<p>page</p>', { headers: { 'Content-Type': 'text/html' } }) } };
+  const res = await worker.fetch(new Request('https://axia.example.test/deepdive/x/1-page.html'), env);
+  assert.equal(res.headers.get('Content-Security-Policy'), DEEPDIVE_CSP);
+  assert.equal(await res.text(), '<p>page</p>');
+  const home = await worker.fetch(new Request('https://axia.example.test/'), env);
+  assert.equal(home.headers.get('Content-Security-Policy'), null);
+});
+
+function siteView(dir) {
+  return {
+    settings: loadSettings(dir),
+    state: { jobs: {}, companies: {} },
+    summary: { runAt: '2026-10-15T03:00:00Z', today: '2026-10-15', firstRun: false, companies: [], counts: { listed: 0, open: 0, new: 0, closedToday: 0 }, ai: { enabled: true, scored: 0, failed: 0, pending: 0 }, newKeys: [] },
+  };
+}

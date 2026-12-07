@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.47.0
+
+- **Deep dive steps can be HTML study pages, served from your dashboard.** A step's `file` can now be an `.html` page from your settings folder. It's published with the dashboard, behind the same login, and opens in a new tab, so a study page you made elsewhere no longer sends you to another site that needs its own sign-in. Pages are served with a sandbox policy: their scripts and links work, but they run in an origin of their own, so they can't read the dashboard, its data on your device or your calls, or save anything through its buttons. A step can give both a `file` and a `link`; the file is the step and the link shows as **Original copy**, a fallback ([details](docs/configuration.md#deep-dive-and-deepdiveyml)).
+
 ## 1.46.0
 
 - **A Deep dive tab for the roles you're preparing for.** Keep a `deepdive.yml` next to `settings.yml` with a study plan for each role: the pages to read (links) and files from your private repository (an audio briefing, a PDF), in the order to work through them, with minutes and a note for each if you like. The dashboard shows each plan as a numbered list on a new **Deep dive** tab. Audio plays right there, with a download link, and pages open in a new tab. A plan can be for a role Axia lists (give its id, or the dashboard link to it, as `role`), and then the role's details show a **Deep dive** section that opens it. It can also be for a role that was never posted, such as one a recruiter sent you. Files are published with the dashboard, behind the same login. Only audio, PDF, images and .txt files from inside your settings folder are published, up to 25 MB each; never HTML or scripts. Axia doesn't read or score any of it, so it costs no AI requests. No file, no tab; `deepdive: false` turns it off ([details](docs/configuration.md#deep-dive-and-deepdiveyml)).

@@ -16,7 +16,7 @@ import { pageInsights } from './insights.mjs';
 import { pageTodo } from './todo.mjs';
 import { MOVE_POINTS } from './changes.mjs';
 import { reasonOf } from './heat.mjs';
-import { publishDeepDiveFiles } from './deepdive.mjs';
+import { publishDeepDiveFiles, DEEPDIVE_CSP } from './deepdive.mjs';
 
 const ASSETS = join(dirname(fileURLToPath(import.meta.url)), 'dashboard');
 const ICONS = ['icon.svg', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
@@ -193,7 +193,8 @@ const MANIFEST = {
   ],
 };
 
-// Fresh data on every visit; never indexed, framed or leaked through a referrer.
+// Fresh data on every visit; never indexed, framed or leaked through a referrer. Deep dive files run
+// sandboxed, in an origin of their own, so a study page's scripts can't reach the dashboard or its API.
 const HEADERS = `/
   Cache-Control: no-store
 /index.html
@@ -202,6 +203,8 @@ const HEADERS = `/
   Cache-Control: no-store
 /sw.js
   Cache-Control: no-cache
+/deepdive/*
+  Content-Security-Policy: ${DEEPDIVE_CSP}
 /*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
