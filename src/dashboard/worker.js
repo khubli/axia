@@ -49,7 +49,7 @@ async function dispatch(env, payload) {
 // Deep dive files (study pages from your deepdive.yml) run sandboxed, in an origin of their own, so their
 // scripts can't reach the dashboard or this API. The same policy is in the published _headers
 // (deepdive.mjs DEEPDIVE_CSP); this covers a file served through the Worker.
-const DEEPDIVE_CSP = 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads';
+const DEEPDIVE_CSP = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads; frame-ancestors 'self'";
 
 export default {
   async fetch(request, env) {
@@ -58,6 +58,7 @@ export default {
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);
       out.headers.set('Content-Security-Policy', DEEPDIVE_CSP);
+      out.headers.delete('X-Frame-Options'); // frame-ancestors 'self' above: the dashboard's reader may frame it
       return out;
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

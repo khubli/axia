@@ -119,12 +119,18 @@ test('a study page is published sandboxed, with its original link as a fallback'
   assert.doesNotMatch(DEEPDIVE_CSP, /allow-same-origin/);
   const out = mkdtempSync(join(tmpdir(), 'axia-site-'));
   buildSite({ ...siteView(dir), deepdive: { plans: r.plans, files: r.files } }, out, { minScore: 70 });
-  assert.match(readFileSync(join(out, '_headers'), 'utf8'), new RegExp('/deepdive/\\*\n  Content-Security-Policy: ' + DEEPDIVE_CSP.replace(/-/g, '\\-')));
+  const headers = readFileSync(join(out, '_headers'), 'utf8');
+  assert.ok(headers.includes('/deepdive/*\n  Content-Security-Policy: ' + DEEPDIVE_CSP + '\n  ! X-Frame-Options\n'));
+  // Only the dashboard may frame a study page (its reader, so Back returns to the list): the deep dive rule
+  // comes after the site-wide X-Frame-Options: DENY, which it removes, since _headers rules apply in order.
+  assert.match(DEEPDIVE_CSP, /; frame-ancestors 'self'$/);
+  assert.ok(headers.indexOf('/deepdive/*') > headers.indexOf('X-Frame-Options: DENY'));
   assert.ok(existsSync(join(out, step.url)));
   // Served through the dashboard's Worker, the same policy holds; the rest of the page is untouched.
-  const env = { ASSETS: { fetch: async () => new Response('<p>page</p>', { headers: { 'Content-Type': 'text/html' } }) } };
+  const env = { ASSETS: { fetch: async () => new Response('<p>page</p>', { headers: { 'Content-Type': 'text/html', 'X-Frame-Options': 'DENY' } }) } };
   const res = await worker.fetch(new Request('https://axia.example.test/deepdive/x/1-page.html'), env);
   assert.equal(res.headers.get('Content-Security-Policy'), DEEPDIVE_CSP);
+  assert.equal(res.headers.get('X-Frame-Options'), null);
   assert.equal(await res.text(), '<p>page</p>');
   const home = await worker.fetch(new Request('https://axia.example.test/'), env);
   assert.equal(home.headers.get('Content-Security-Policy'), null);

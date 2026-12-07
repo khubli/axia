@@ -203,13 +203,14 @@ const HEADERS = `/
   Cache-Control: no-store
 /sw.js
   Cache-Control: no-cache
-/deepdive/*
-  Content-Security-Policy: ${DEEPDIVE_CSP}
 /*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+/deepdive/*
+  Content-Security-Policy: ${DEEPDIVE_CSP}
+  ! X-Frame-Options
 `;
 
 /** The service worker, versioned by its own code and the files it caches, so any change to them installs a new one. */
