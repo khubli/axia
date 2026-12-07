@@ -2,7 +2,7 @@
 
 ## 1.47.1
 
-- **Fixes a blank dashboard in 1.47.0.** An apostrophe in the new Deep dive text on the How scoring works tab ended a string early, so the page's script failed to load whenever you had a `deepdive.yml`: no roles, no filters and no Deep dive tab. The text is fixed, and the tests now parse every script in the dashboard page, so a slip like this fails before release instead of in your browser. Your data was never affected; the next run republishes a working dashboard ([details](docs/how-it-works.md#6-publish)).
+- **Fixes a blank dashboard in 1.47.0.** An apostrophe in the new Deep dive text on the How scoring works tab ended a string early, so the page's script failed to load for everyone on 1.47.0: no roles, no filters and only the first tabs. The text is fixed, and the tests now parse every script in the dashboard page, so a slip like this fails before release instead of in your browser. Your data was never affected; the next run republishes a working dashboard ([details](docs/how-it-works.md#6-publish)).
 
 ## 1.47.0
 
