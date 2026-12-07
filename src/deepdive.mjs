@@ -1,8 +1,12 @@
 // Deep dive: study plans for roles you are preparing for, from a short file you keep by hand
 // (settings.yml → deepdive.file, deepdive.yml by default). Each plan lists what to work through for
 // one role, in order: links to pages you read, and files from your settings folder (an audio briefing,
-// a PDF) that are published with your private dashboard. Axia never reads, scores or sends any of it,
-// and it costs no AI calls.
+// a study page, a PDF) that are published with your private dashboard. Axia never reads, scores or
+// sends any of it, and it costs no AI calls.
+//
+// HTML pages are published under deepdive/ with a sandbox policy (site.mjs HEADERS, and worker.js
+// when the dashboard has a Worker): their scripts run, but in an origin of their own, so they can't
+// read the dashboard, its data on your device or your calls, or write anything through its API.
 //
 // The file looks like:
 //   plans:
@@ -18,7 +22,10 @@
 //           minutes: 22                    # optional
 //           note: Listen first.            # optional
 //         - title: Payments modernisation
-//           link: https://example.com/modernisation
+//           file: prep/contoso/modernisation.html   # a study page, opened in a new tab
+//           link: https://example.com/modernisation # optional with a file: the original, as a fallback
+//         - title: Real-time payments
+//           link: https://example.com/real-time
 //
 // Anything unusable is skipped with a reason in the run log; a bad file never stops the run.
 
@@ -29,10 +36,15 @@ import { parse } from 'yaml';
 const MAX_TEXT = 300;
 const MAX_PLANS = 20;
 const MAX_STEPS = 40;
+// The policy deepdive/ files are served with: scripts run, links and downloads work, but in an origin of
+// their own (no allow-same-origin), so the dashboard's data and API are out of reach.
+export const DEEPDIVE_CSP = 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads';
 // Cloudflare serves files of up to 25 MiB from a dashboard.
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const AUDIO = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav' };
-// Files the page can show safely: never HTML or scripts, which would run inside your dashboard.
+// Study pages: published sandboxed (see above), opened in a new tab.
+const PAGE = ['.html', '.htm'];
+// Other files the page can link to. Never scripts or anything else a browser would run.
 const OTHER = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.txt'];
 
 const text = (v, max = MAX_TEXT) => {
@@ -88,17 +100,16 @@ export function normalizeDeepDive(raw, { dir }) {
       if (steps.length >= MAX_STEPS) { dropped.push(`${where}: only the first ${MAX_STEPS} steps are shown`); continue; }
       const minutes = Number(s.minutes);
       const step = { title: stepTitle, note: text(s.note) || null, minutes: Number.isFinite(minutes) && minutes > 0 && minutes < 1000 ? Math.round(minutes) : null };
-      if (s.link != null && s.file != null) { dropped.push(`${where}: give a link or a file, not both`); continue; }
-      if (s.link != null) {
-        const url = link(s.link);
-        if (!url) { dropped.push(`${where}: link must start with https://`); continue; }
+      const url = s.link != null ? link(s.link) : null;
+      if (s.link != null && !url) { dropped.push(`${where}: link must start with https://`); continue; }
+      if (s.file == null) {
+        if (!url) { dropped.push(`${where}: needs a link or a file`); continue; }
         steps.push({ ...step, kind: 'link', url });
         continue;
       }
-      if (s.file == null) { dropped.push(`${where}: needs a link or a file`); continue; }
       const rel = text(s.file, 400);
       const ext = extname(rel).toLowerCase();
-      if (!AUDIO[ext] && !OTHER.includes(ext)) { dropped.push(`${where}: ${rel} is not an audio file, PDF, image or .txt`); continue; }
+      if (!AUDIO[ext] && !PAGE.includes(ext) && !OTHER.includes(ext)) { dropped.push(`${where}: ${rel} is not an audio file, HTML page, PDF, image or .txt`); continue; }
       const path = resolve(root, rel);
       if (!existsSync(path)) { dropped.push(`${where}: ${rel} is not in your settings folder`); continue; }
       const real = realpathSync(path);
@@ -107,7 +118,8 @@ export function normalizeDeepDive(raw, { dir }) {
       if (size > MAX_FILE_BYTES) { dropped.push(`${where}: ${rel} is ${Math.round(size / 1048576)} MB, over the 25 MB a dashboard can serve`); continue; }
       const as = `deepdive/${id}/${k + 1}-${slug(basename(rel, ext)) || 'file'}${ext}`;
       files.push({ from: real, as });
-      steps.push({ ...step, kind: AUDIO[ext] ? 'audio' : 'file', url: as, type: AUDIO[ext] ?? null, mb: Math.round((size / 1048576) * 10) / 10 });
+      // With both, the file is the step and the link its fallback (say, where the page was first published).
+      steps.push({ ...step, kind: AUDIO[ext] ? 'audio' : PAGE.includes(ext) ? 'page' : 'file', url: as, type: AUDIO[ext] ?? null, mb: Math.round((size / 1048576) * 10) / 10, ...(url ? { also: url } : {}) });
     }
     if (!steps.length) { dropped.push(`${label}: has no usable steps`); continue; }
     plans.push({ id, title, company, role: roleId(p.role), location: text(p.location, 120) || null, note: text(p.note, 600) || null, steps });

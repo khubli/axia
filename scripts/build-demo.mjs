@@ -329,6 +329,9 @@ silence.write('RIFF', 0); silence.writeUInt32LE(36 + 8000, 4); silence.write('WA
 silence.writeUInt16LE(1, 20); silence.writeUInt16LE(1, 22); silence.writeUInt32LE(8000, 24); silence.writeUInt32LE(8000, 28);
 silence.writeUInt16LE(1, 32); silence.writeUInt16LE(8, 34); silence.write('data', 36); silence.writeUInt32LE(8000, 40); silence.fill(128, 44);
 writeFile(join(ddDir, 'briefing.wav'), silence);
+writeFile(join(ddDir, 'modernisation.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payments modernisation</title>' +
+  '<style>body{font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}</style></head><body><h1>Payments modernisation</h1>' +
+  '<p>A made-up study page for the demo: one payments hub between the channels and the rails, so each channel connects once.</p></body></html>');
 const deepdive = normalizeDeepDive({
   plans: [
     {
@@ -336,7 +339,7 @@ const deepdive = normalizeDeepDive({
       note: 'From the recruiter\'s brief; not posted. First round with the CTO next week.',
       steps: [
         { title: 'Interview briefing: the ask, your evidence, your gaps', file: 'briefing.wav', minutes: 20, note: 'Listen first.' },
-        { title: 'Payments modernisation: where banks are heading', link: 'https://example.com/study/modernisation', minutes: 15 },
+        { title: 'Payments modernisation: where banks are heading', file: 'modernisation.html', link: 'https://example.com/study/modernisation', minutes: 15 },
         { title: 'Real-time payments, end to end', link: 'https://example.com/study/real-time', minutes: 20 },
         { title: 'ISO 20022 and cross-border messaging', link: 'https://example.com/study/iso-20022', minutes: 20 },
         { title: 'Cards and ATM switching', link: 'https://example.com/study/cards', minutes: 25, note: 'Your biggest gap: spend the most time here.' },

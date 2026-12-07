@@ -34,7 +34,7 @@ Node 22 or later. No other tools are needed.
 | `src/todo.mjs` | Your to-do list (`todo.yml`) and the ticks and notes made on the dashboard (`data/todo.json`) |
 | `src/moonshots.mjs`, `src/tailor.mjs` | The optional Moonshots tab and Tailor requests |
 | `src/layoffs.mjs` | The optional Layoffs label, from your hand-kept `layoffs.yml` |
-| `src/deepdive.mjs` | The optional Deep dive tab, from your hand-kept `deepdive.yml`, and the files it publishes |
+| `src/deepdive.mjs` | The optional Deep dive tab, from your hand-kept `deepdive.yml`, the files it publishes and the sandbox policy they're served with |
 | `src/render.mjs` | The view model shared by the dashboard and `dashboard/README.md` |
 | `src/notify.mjs` | What gets sent and when; Telegram and email |
 | `src/site.mjs`, `src/dashboard/` | The dashboard page, its Worker (saves your calls and Tailor clicks), service worker, icons and fonts |
