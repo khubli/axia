@@ -99,3 +99,14 @@ test('the dashboard carries the moonshots, escaped, and only when there are some
   assert.equal(data.moonshots.dropped, undefined, 'what was dropped goes to the run log, not the page');
   assert.deepEqual(siteData(view({ file: 'moonshots.json', problem: 'bad' }), { minScore: 65 }).moonshots, { problem: 'bad' });
 });
+
+test('up to 150 roles are shown; any past that are left out and counted', () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => role({ id: `role-${i + 1}`, title: `Architect ${i + 1}` }));
+  const r = normalizeMoonshots({ roles: many(120) });
+  assert.equal(r.roles.length, 120);
+  assert.deepEqual(r.dropped, []);
+  const over = normalizeMoonshots({ roles: many(152) });
+  assert.equal(over.roles.length, 150);
+  assert.equal(over.roles.at(-1).id, 'role-150');
+  assert.deepEqual(over.dropped, ['2 roles past the first 150']);
+});
