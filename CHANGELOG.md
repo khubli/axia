@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.48.1
+
+- **The Moonshots tab shows up to 150 roles, up from 80.** A daily research task that keeps every role it has seen, including closed ones and ones it could not re-check, can pass 80 roles within a couple of months, and the roles past the 80th were then left off the tab (the run log said how many). The tab now shows the first 150 in the file's order; past that, the run log still names how many were left out ([details](docs/configuration.md#moonshotsjson)).
+
 ## 1.48.0
 
 - **Study pages open inside the dashboard, and Back brings you to the same place in your Deep dive.** On a phone, a study page used to open in a window of its own, so pressing Back closed the app and you had to find your place again. Now an `.html` study page, an image or a `.txt` file from your `deepdive.yml` opens over the dashboard with a **← Back** button and its title, plus **Original** when the step has a fallback link. The phone's Back button closes it too, and you land on the Deep dive list where you left it, with the step you just read outlined. Pages still run sandboxed, in an origin of their own; only the dashboard may show them in a frame. Links to other sites and PDFs open in a new tab, as before ([details](docs/configuration.md#deep-dive-and-deepdiveyml)).

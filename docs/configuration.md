@@ -527,6 +527,7 @@ An optional short list of stretch roles you track outside Axia: roles beyond you
 ```
 
 - Only `company` and `title` are required for a role; a role without them is left out, with the reason in the run log.
+- Up to 150 roles are shown, in the file's order; any past that are left out, with a line in the run log saying how many. Closed roles count too, so a list that only grows will reach the limit in time.
 - `status` is `new`, `active`, `closing` or `closed`, and `fit` is `high`, `medium` or `stretch` (words such as "🔥 ACTIVE" or "High/Medium" are understood). New, closing and open roles are listed in that order; closed ones fold away.
 - `picks` point at a role by its `id`, or carry only a `note`.
 - Dates are `YYYY-MM-DD`; links must start with `https://` or `http://`.

@@ -20,7 +20,7 @@ import { resolve } from 'node:path';
 
 export const STATUSES = ['new', 'closing', 'active', 'closed'];
 export const FITS = ['high', 'medium', 'stretch'];
-const MAX_ROLES = 80;
+const MAX_ROLES = 150;
 const MAX_LIST = 10;
 const MAX_TEXT = 800;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
