@@ -113,6 +113,10 @@ Icon, colours, type and the share image: [docs/brand](docs/brand/).
 
 Krishna Tej Hubli designed and directed Axia: the problem, the requirements and constraints (privacy, cost, quiet messages), the product and architecture decisions, and the judged roles the scorer is calibrated against. The code, tests and docs were written by [Claude Code](https://claude.com/claude-code), Anthropic's coding agent, working from that direction. Every change was reviewed before it was merged, and every commit credits Claude as co-author.
 
+## Disclaimer
+
+This is a personal project by Krishna Tej Hubli, built in his own time on his own infrastructure. The views in it are his own, expressed in a personal capacity, and do not represent the views of any employer of his, past or present, or of any organisation he is associated with. It contains no code, data or confidential information from any employer or client, and it is not professional, legal or financial advice.
+
 ## License
 
 [MIT](LICENSE). The dashboard's fonts (Geist, Geist Mono, Schibsted Grotesk) are under the SIL Open Font License; see [src/dashboard/fonts](src/dashboard/fonts/).
